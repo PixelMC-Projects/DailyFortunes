@@ -17,67 +17,72 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class FortuneBlock extends BaseEntityBlock {
-  public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-  private final boolean chest;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private final boolean chest;
 
-  public FortuneBlock(boolean chest) {
-    super(Properties.of().strength(2.5F).sound(SoundType.WOOD).noOcclusion());
-    this.chest = chest;
-    registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-  }
-
-  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-    b.add(FACING);
-  }
-
-  public BlockState getStateForPlacement(BlockPlaceContext c) {
-    return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite());
-  }
-
-  public BlockState rotate(BlockState s, Rotation r) {
-    return s.setValue(FACING, r.rotate(s.getValue(FACING)));
-  }
-
-  public BlockState mirror(BlockState s, Mirror m) {
-    return s.rotate(m.getRotation(s.getValue(FACING)));
-  }
-
-  public RenderShape getRenderShape(BlockState s) {
-    return RenderShape.MODEL;
-  }
-
-  @Override
-  public VoxelShape getShape(
-      BlockState s, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return BlockGeometry.shape(chest, s.getValue(FACING));
-  }
-
-  @Override
-  public VoxelShape getCollisionShape(
-      BlockState s, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return BlockGeometry.shape(chest, s.getValue(FACING));
-  }
-
-  public BlockEntity newBlockEntity(BlockPos p, BlockState s) {
-    return chest ? new ChestEntity(p, s) : null;
-  }
-
-  public void setPlacedBy(Level l, BlockPos p, BlockState s, LivingEntity by, ItemStack stack) {
-    if (!l.isClientSide
-        && chest
-        && by instanceof Player
-        && l.getBlockEntity(p) instanceof ChestEntity e) {
-      e.owner = by.getUUID();
-      e.changed();
+    public FortuneBlock(boolean chest) {
+        super(Properties.of().strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+        this.chest = chest;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
-  }
 
-  public InteractionResult use(
-      BlockState s, Level l, BlockPos pos, Player p, InteractionHand hand, BlockHitResult hit) {
-    if (!l.isClientSide && p instanceof ServerPlayer sp) {
-      if (chest) GameRuntime.open(sp, pos);
-      else GameRuntime.resolve(sp, p.getItemInHand(hand));
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+        b.add(FACING);
     }
-    return InteractionResult.sidedSuccess(l.isClientSide);
-  }
+
+    public BlockState getStateForPlacement(BlockPlaceContext c) {
+        return defaultBlockState().setValue(FACING, c.getHorizontalDirection().getOpposite());
+    }
+
+    public BlockState rotate(BlockState s, Rotation r) {
+        return s.setValue(FACING, r.rotate(s.getValue(FACING)));
+    }
+
+    public BlockState mirror(BlockState s, Mirror m) {
+        return s.rotate(m.getRotation(s.getValue(FACING)));
+    }
+
+    public RenderShape getRenderShape(BlockState s) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    public VoxelShape getShape(
+            BlockState s, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return BlockGeometry.shape(chest, s.getValue(FACING));
+    }
+
+    @Override
+    public VoxelShape getCollisionShape(
+            BlockState s, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return BlockGeometry.shape(chest, s.getValue(FACING));
+    }
+
+    public BlockEntity newBlockEntity(BlockPos p, BlockState s) {
+        return chest ? new ChestEntity(p, s) : null;
+    }
+
+    public void setPlacedBy(Level l, BlockPos p, BlockState s, LivingEntity by, ItemStack stack) {
+        if (!l.isClientSide
+                && chest
+                && by instanceof Player
+                && l.getBlockEntity(p) instanceof ChestEntity e) {
+            e.owner = by.getUUID();
+            e.changed();
+        }
+    }
+
+    public InteractionResult use(
+            BlockState s,
+            Level l,
+            BlockPos pos,
+            Player p,
+            InteractionHand hand,
+            BlockHitResult hit) {
+        if (!l.isClientSide && p instanceof ServerPlayer sp) {
+            if (chest) GameRuntime.open(sp, pos);
+            else GameRuntime.resolve(sp, p.getItemInHand(hand));
+        }
+        return InteractionResult.sidedSuccess(l.isClientSide);
+    }
 }

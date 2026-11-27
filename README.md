@@ -9,14 +9,14 @@
 
 ## 支持版本 / Supported versions
 
-| Minecraft | Loader | Mod | Branch |
+| Minecraft | Loader | Local candidate | Branch |
 | --- | --- | --- | --- |
-| 1.20.1 | Forge 47.3+ | 0.3.0 | [forge/1.20.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/forge/1.20.1) |
-| 1.20.1 | Fabric Loader 0.16.14+ + Fabric API | 0.3.1 | [fabric/1.20.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/fabric/1.20.1) |
-| 1.21.1 | Fabric Loader 0.16.14+ + Fabric API | 0.3.1 | [fabric/1.21.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/fabric/1.21.1) |
-| 1.21.1 | NeoForge 21.1+ | 0.3.1 | [neoforge/1.21.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/neoforge/1.21.1) |
+| 1.20.1 | Forge 47.3+ | 0.4.0-hub.3 | [forge/1.20.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/forge/1.20.1) |
+| 1.20.1 | Fabric Loader 0.16.14+ + Fabric API | 0.4.0-hub.3 | [fabric/1.20.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/fabric/1.20.1) |
+| 1.21.1 | Fabric Loader 0.16.14+ + Fabric API | 0.4.0-hub.3 | [fabric/1.21.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/fabric/1.21.1) |
+| 1.21.1 | NeoForge 21.1+ | 0.4.0-hub.3 | [neoforge/1.21.1](https://github.com/PixelMC-Projects/DailyFortunes/tree/neoforge/1.21.1) |
 
-从 [Releases](https://github.com/PixelMC-Projects/DailyFortunes/releases) 下载匹配游戏和加载器的 JAR；所有版本均须客户端与服务端同时安装。1.20.1 使用 Java 17，1.21.1 使用 Java 21。Classic ZIP 也须匹配游戏版本，独立下载并手动启用。
+上表为本地候选版本。已公开发行的安装包见 [Releases](https://github.com/PixelMC-Projects/DailyFortunes/releases)。所有版本均须客户端与服务端同时安装。1.20.1 使用 Java 17，1.21.1 使用 Java 21。Classic ZIP 也须匹配游戏版本，独立下载并手动启用。
 
 ## 安装与使用
 
@@ -24,7 +24,7 @@
 
 单人游戏只需将 JAR 放入 `mods`。默认使用内置本地数据库，数据保存在游戏目录的 `config/dailyfortunes/local-data/worlds/<存档ID>`，无需另装数据库。进入世界后等待约 10 秒加载签历。
 
-签筒、解签龛、藏签匣可用竹子、木材、铜、纸等原版材料合成。本地 Forge 1.20.1 候选中，手持签筒普通右键抽签，蹲下对方块右键放置；右键已放置的签筒也可抽签，按每位玩家每日一次计算。放置后没有物理动画。`/df recover yyyy-MM-dd` 补领已抽取但尚未收藏的原签。打开藏签匣自动收存背包里的已解签笺；左键阅读，右键选择展示，中键清除展示。
+签筒、解签龛、藏签匣可用竹子、木材、铜、纸等原版材料合成。本地四加载器/版本候选中，手持签筒普通右键抽签，蹲下对方块右键放置；右键已放置的签筒也可抽签，按每位玩家每日一次计算。放置后没有物理动画。`/df recover yyyy-MM-dd` 补领已抽取但尚未收藏的原签。打开藏签匣自动收存背包里的已解签笺；左键阅读，右键选择展示，中键清除展示。
 
 喜欢此前的精细木作外观，可下载同版本的 `DailyFortunes-Classic` 资源包，放入 `resourcepacks`，在“选项 → 资源包”手动启用。默认不加载；停用即可恢复原版像素风，签历数据不变。资源包只换外观，碰撞范围以服务器默认模型为准。
 
@@ -50,7 +50,7 @@ Install on **both sides with Minecraft 1.20.1 / Forge 47.3+**. Singleplayer uses
 
 Before upgrading an existing separate database, stop the server, back up, and copy all `df_*` tables into the new unified database. Keep the original database for rollback. Migrations must preserve receipt tokens and historical snapshots and must not simulate player logins.
 
-In the local Forge 1.20.1 candidate, right-click with a held barrel to draw, or sneak-right-click a block to place it. Right-click a placed barrel to draw; the daily limit remains per player. Placed barrels are static.
+In the local cross-loader candidate, right-click with a held barrel to draw, or sneak-right-click a block to place it. Right-click a placed barrel to draw; the daily limit remains per player. Placed barrels are static.
 
 Use `/df recover yyyy-MM-dd` to recover an unarchived result. Opening the archive stores your interpreted slips; left-click to read, right-click to display. Server collections survive world changes; singleplayer saves have separate quotas and collections. Manager coordinates managed backups; standalone backups run every 12 hours by default.
 
@@ -69,3 +69,15 @@ The server-side optional provider `cn.pixelmc.dailyfortunes.api.PlayerHubApi` ex
 The storage manifest and `df_schema` are upgraded to version 2 on the next connection to the selected existing database. Standalone backups retain format 1 with an optional `hubPreferences` array, and older backups without that array remain importable. Previous code that supports schema 1 refuses schema 2: rollback requires a retained compatible full database backup restored into an empty target with the matching previous code, rather than an in-place downgrade. Managed rollback must also retain the corresponding Manager unified backup/namespace values.
 
 本次开发只迁移了隔离测试数据库；没有连接或迁移生产数据库。新代码实际连接现有数据库时才会升级到 schema 2。旧代码不能直接打开 schema 2，回退前须保留匹配旧版本的完整数据库备份；独立备份可兼容缺少精选字段的旧格式，Manager 模式须同步保留统一存储备份。
+
+
+## 2026-11-07 local multi-version candidate
+
+Version 0.4.0-hub.3 carries placed barrels, optional player Hub access,
+schema-2 feature preferences, distinct archived-kind counts and trusted Manager
+community read projections across Forge 1.20.1, Fabric 1.20.1, Fabric 1.21.1 and
+NeoForge 1.21.1. Existing item IDs, approved art, immutable daily results and
+standalone operation are preserved. See CONTRACT.md for exact authority and
+backup/rollback rules. Each target uses its existing loader-specific APIs.
+The offline build and isolated test report records each target independently.
+Real client interaction, rendering and production deployment remain pending.

@@ -1,0 +1,4 @@
+{
+  "sources": ["src/main/java"],
+  "exclude": ["src/main/java/cn/pixelmc/dailyfortunes/forge/ModelBounds.java"]
+}

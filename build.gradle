@@ -79,3 +79,10 @@ tasks.named("check") { dependsOn "playerHubChecks" }
 
 tasks.register("hubInvalidationChecks",JavaExec) { dependsOn "checksClasses"; classpath=sourceSets.checks.runtimeClasspath; mainClass="cn.pixelmc.dailyfortunes.client.HubInvalidationChecks" }
 tasks.named("check") { dependsOn "hubInvalidationChecks" }
+
+tasks.register('portReadModelChecks',JavaExec) {
+ dependsOn 'checksClasses'
+ classpath=sourceSets.checks.runtimeClasspath
+ mainClass='cn.pixelmc.dailyfortunes.PortReadModelChecks'
+}
+tasks.named('check') { dependsOn 'portReadModelChecks' }
