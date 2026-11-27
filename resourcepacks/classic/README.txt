@@ -13,4 +13,4 @@ icons, stick animation dimensions and floating-paper height. Disabling restores
 the bundled vanilla-style models. No gameplay or storage changes. Server collision
 shapes remain those of the default models for all players.
 
-Original author: zhan_cpu / PixelMC Projects. AGPL-3.0-only; see LICENSE and NOTICE.
+Original author: zhan_cpu / PixelMC Projects. Apache-2.0; see LICENSE and NOTICE.

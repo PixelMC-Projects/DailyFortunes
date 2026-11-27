@@ -5,4 +5,4 @@
 - H2 Database 2.3.232: MPL-2.0 or EPL-1.0, https://h2database.com/ . Used for singleplayer local storage; source at https://github.com/h2database/h2database . Driver logic is unmodified; JAR packaging relocates its namespace to avoid conflicts with other Forge mods.
 - Gson: supplied by Minecraft/Forge runtime, Apache-2.0, https://github.com/google/gson . Not copied into this mod JAR.
 
-Original model/text artwork was prepared for PixelMC Projects in FortuneArt. The repository preserves approved texture bytes and original model geometry; splitting stick meshes for animation does not replace the artwork. Models, textures and authored fortune text are provided under the repository's AGPL-3.0-only license.
+Original model/text artwork was prepared for PixelMC Projects in FortuneArt. The repository preserves approved texture bytes and original model geometry; splitting stick meshes for animation does not replace the artwork. Models, textures and authored fortune text are provided under the repository's Apache-2.0 license.
