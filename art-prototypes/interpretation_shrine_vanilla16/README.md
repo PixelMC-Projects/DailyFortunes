@@ -16,4 +16,4 @@ A green tiled roof, wooden reading desk, paper scroll and cutout foliage, matchi
 
 Open the embedded-texture `.bbmodel` in Blockbench. This artwork has not been integrated or installed. Existing production artwork remains unchanged.
 
-Original PixelMC Projects artwork. AGPL-3.0-only; see the repository LICENSE and NOTICE.
+Original PixelMC Projects artwork. Apache-2.0; see the repository LICENSE and NOTICE.

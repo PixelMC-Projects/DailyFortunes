@@ -293,7 +293,7 @@ def export_java(model, elements):
             a = next(i for i, v in enumerate(e["rotation"]) if v)
             item["rotation"] = {"axis": "xyz"[a], "angle": e["rotation"][a], "origin": e["origin"], "rescale": False}
         out.append(item)
-    return {"credit": "Original PixelMC Projects art study; AGPL-3.0-only",
+    return {"credit": "Original PixelMC Projects art study; Apache-2.0",
             "textures": {"0": "dailyfortunes:block/" + STEM, "particle": "dailyfortunes:block/" + STEM},
             "texture_size": [size, size], "ambientocclusion": True, "render_type": "minecraft:cutout",
             "display": model["display"], "elements": out}
