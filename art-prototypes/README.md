@@ -21,4 +21,4 @@ The set shares 16 texels per block, vivid honey wood, green and cinnabar accents
 
 All three editable studies are separate from production assets. Open their `.bbmodel` files in Blockbench; textures are embedded. The combined preview uses one shared model scale. Integration and in-game performance verification remain separate work.
 
-Original PixelMC Projects artwork. AGPL-3.0-only; see the repository LICENSE and NOTICE.
+Original PixelMC Projects artwork. Apache-2.0; see the repository LICENSE and NOTICE.

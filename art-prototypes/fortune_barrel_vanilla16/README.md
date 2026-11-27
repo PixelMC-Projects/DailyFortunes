@@ -16,4 +16,4 @@ A square wooden fortune barrel with seven flat, red-banded bamboo sticks, a red 
 
 This separate 123-quad art study has not been installed or integrated into the mod. Existing production artwork remains unchanged. The first 106-quad study is retained in Git commit `4de7477`. The split Java models and pivot data are included for later integration; the new square container requires matching physics constraints.
 
-Original PixelMC Projects artwork. AGPL-3.0-only; see the repository LICENSE and NOTICE.
+Original PixelMC Projects artwork. Apache-2.0; see the repository LICENSE and NOTICE.

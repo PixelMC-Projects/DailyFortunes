@@ -16,4 +16,4 @@ Three shallow drawer fronts, brass handles, a green lid frame and cutout foliage
 
 This 91-quad study uses 16 texels per block in a 64×64 atlas. Open the embedded-texture `.bbmodel` in Blockbench. It has not been integrated or installed; the display height and collision shape need matching when adopted.
 
-Original PixelMC Projects artwork. AGPL-3.0-only; see the repository LICENSE and NOTICE.
+Original PixelMC Projects artwork. Apache-2.0; see the repository LICENSE and NOTICE.
