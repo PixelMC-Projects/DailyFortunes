@@ -6,4 +6,4 @@
 
 These are the editable Blockbench originals. Textures are embedded; machine-local texture paths are removed. Runtime meshes and UI textures live in the assets directory. The barrel's seven animated meshes preserve the original geometry and use the documented pivots.
 
-Original PixelMC Projects artwork, AGPL-3.0-only; see the repository LICENSE and NOTICE.
+Original PixelMC Projects artwork, Apache-2.0; see the repository LICENSE and NOTICE.
