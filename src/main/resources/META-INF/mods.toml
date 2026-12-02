@@ -5,6 +5,7 @@ license="Apache-2.0"
 modId="dailyfortunes"
 version="0.4.0-hub.3"
 displayName="DailyFortunes"
+logoFile="logo.png"
 authors="PixelMC Projects"
 description='''每日抽签、解签与永久签历收藏。Daily fortunes and persistent personal calendars.'''
 [[dependencies.dailyfortunes]]
