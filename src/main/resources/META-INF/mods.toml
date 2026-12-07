@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="Apache-2.0"
 [[mods]]
 modId="dailyfortunes"
-version="0.4.0-hub.3"
+version="1.0.0"
 displayName="DailyFortunes"
 logoFile="logo.png"
 authors="PixelMC Projects"

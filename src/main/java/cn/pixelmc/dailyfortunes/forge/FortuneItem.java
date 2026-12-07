@@ -3,8 +3,9 @@ package cn.pixelmc.dailyfortunes.forge;
 import static cn.pixelmc.dailyfortunes.service.FortuneBackend.*;
 
 import cn.pixelmc.dailyfortunes.DailyFortunes;
+
 import com.google.gson.*;
-import java.util.*;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +13,10 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
+
 import org.jetbrains.annotations.Nullable;
+
+import java.util.*;
 
 public final class FortuneItem extends Item {
     public enum Kind {
@@ -120,19 +124,9 @@ public final class FortuneItem extends Item {
         if (kind == Kind.UNREAD)
             lines.add(Component.literal("尚未解读 · 请前往解签龛").withStyle(ChatFormatting.GRAY));
         else {
+            lines.add(Component.literal("旧版签纸 · 右键归入旅人手册签历").withStyle(ChatFormatting.GRAY));
             JsonObject f = r.getAsJsonObject("snapshot");
-            if (f == null) return;
-            lines.add(heading(r));
-            for (JsonElement e : f.getAsJsonArray("poem"))
-                lines.add(Component.literal(e.getAsString()).withStyle(ChatFormatting.GRAY));
-            String interpretation = s(f, "interpretation");
-            for (int start = 0; start < interpretation.length(); start += 24)
-                lines.add(
-                        Component.literal(
-                                        interpretation.substring(
-                                                start,
-                                                Math.min(start + 24, interpretation.length())))
-                                .withStyle(ChatFormatting.GRAY));
+            if (f != null) lines.add(heading(r));
         }
         lines.add(
                 Component.literal(s(r, "owner"))
