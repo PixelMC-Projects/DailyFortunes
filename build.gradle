@@ -62,3 +62,10 @@ tasks.register('portReadModelChecks',JavaExec) {
  mainClass='cn.pixelmc.dailyfortunes.PortReadModelChecks'
 }
 tasks.named('check') { dependsOn 'portReadModelChecks' }
+
+tasks.register('seasonPaperChecks',JavaExec) {
+ dependsOn 'checksClasses'
+ classpath=sourceSets.checks.runtimeClasspath
+ mainClass='cn.pixelmc.dailyfortunes.SeasonPaperChecks'
+}
+tasks.named('check') { dependsOn 'seasonPaperChecks' }

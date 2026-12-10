@@ -1,6 +1,7 @@
 package cn.pixelmc.dailyfortunes.service;
 
 import com.google.gson.*;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -17,6 +18,16 @@ public final class FortuneBackend implements AutoCloseable {
     public static final Gson JSON =
             new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
     public static final List<String> GRADES = List.of("上上签", "上吉签", "中平签", "小凶签", "下下签");
+    public static final List<String> SEASON_PAPERS = List.of("none", "winter_frost");
+    private static final List<String> SETTINGS_KEYS =
+            List.of(
+                    "enabled",
+                    "timezone",
+                    "recovery",
+                    "archive",
+                    "hover",
+                    "retentionDays",
+                    "seasonPaper");
     public static final String VERSION = "0.4.0-hub.3";
     private final String url, user, password;
     private final Path folder;
@@ -165,7 +176,10 @@ public final class FortuneBackend implements AutoCloseable {
         return players;
     }
 
-    /** Trusted-server aggregate read. No unread text, calendar records or player credentials leave the owner. */
+    /**
+     * Trusted-server aggregate read. No unread text, calendar records or player credentials leave
+     * the owner.
+     */
     public Map<UUID, Long> archivedKindCounts() {
         JsonObject result =
                 transaction(
@@ -174,8 +188,10 @@ public final class FortuneBackend implements AutoCloseable {
                             try (PreparedStatement query =
                                             prepare(
                                                     c,
-                                                    "SELECT player,COUNT(DISTINCT fortune) kind_count "
-                                                            + "FROM df_records WHERE state='archived' GROUP BY player ORDER BY player LIMIT 100001");
+                                                    "SELECT player,COUNT(DISTINCT fortune)"
+                                                        + " kind_count FROM df_records WHERE"
+                                                        + " state='archived' GROUP BY player ORDER"
+                                                        + " BY player LIMIT 100001");
                                     ResultSet counts = query.executeQuery()) {
                                 while (counts.next()) {
                                     if (values.size() >= 100000)
@@ -203,7 +219,8 @@ public final class FortuneBackend implements AutoCloseable {
                                         "count",
                                         number(
                                                 c,
-                                                "SELECT COUNT(DISTINCT fortune) FROM df_records WHERE player=? AND state='archived'",
+                                                "SELECT COUNT(DISTINCT fortune) FROM df_records"
+                                                    + " WHERE player=? AND state='archived'",
                                                 player.toString())))
                 .get("count")
                 .getAsLong();
@@ -262,48 +279,51 @@ public final class FortuneBackend implements AutoCloseable {
         try {
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_schema (id INT PRIMARY KEY, version INT NOT NULL)"
-                            + " ENGINE=InnoDB");
+                    "CREATE TABLE IF NOT EXISTS df_schema (id INT PRIMARY KEY, version INT NOT"
+                        + " NULL) ENGINE=InnoDB");
             long version = number(c, "SELECT COALESCE(MAX(version),0) FROM df_schema");
             if (version > 2) throw new IllegalStateException("数据库版本高于程序版本");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_settings (id INT PRIMARY KEY, payload LONGTEXT NOT NULL)"
-                            + " ENGINE=InnoDB");
+                    "CREATE TABLE IF NOT EXISTS df_settings (id INT PRIMARY KEY, payload LONGTEXT"
+                        + " NOT NULL) ENGINE=InnoDB");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_fortunes (id INT PRIMARY KEY, payload LONGTEXT NOT NULL)"
-                            + " ENGINE=InnoDB");
+                    "CREATE TABLE IF NOT EXISTS df_fortunes (id INT PRIMARY KEY, payload LONGTEXT"
+                        + " NOT NULL) ENGINE=InnoDB");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_players (uuid CHAR(36) PRIMARY KEY,name VARCHAR(64) NOT"
-                            + " NULL,name_key VARCHAR(1024) NOT NULL,last_seen BIGINT NOT NULL) ENGINE=InnoDB"
-                            + " DEFAULT CHARSET=utf8mb4");
+                    "CREATE TABLE IF NOT EXISTS df_players (uuid CHAR(36) PRIMARY KEY,name"
+                        + " VARCHAR(64) NOT NULL,name_key VARCHAR(1024) NOT NULL,last_seen BIGINT"
+                        + " NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_records (player CHAR(36) NOT NULL,day CHAR(10) NOT"
-                            + " NULL,state VARCHAR(16) NOT NULL,at_ms BIGINT NOT NULL,fortune INT NOT"
-                            + " NULL,pending BOOLEAN NOT NULL,payload LONGTEXT NOT NULL,PRIMARY"
-                            + " KEY(player,day),INDEX(state),INDEX(fortune),INDEX(at_ms)) ENGINE=InnoDB DEFAULT"
-                            + " CHARSET=utf8mb4");
+                    "CREATE TABLE IF NOT EXISTS df_records (player CHAR(36) NOT NULL,day CHAR(10)"
+                        + " NOT NULL,state VARCHAR(16) NOT NULL,at_ms BIGINT NOT NULL,fortune INT"
+                        + " NOT NULL,pending BOOLEAN NOT NULL,payload LONGTEXT NOT NULL,PRIMARY"
+                        + " KEY(player,day),INDEX(state),INDEX(fortune),INDEX(at_ms)) ENGINE=InnoDB"
+                        + " DEFAULT CHARSET=utf8mb4");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_audit (id BIGINT PRIMARY KEY AUTO_INCREMENT,at_ms BIGINT"
-                            + " NOT NULL,category VARCHAR(24) NOT NULL,subject VARCHAR(255) NOT NULL,payload"
-                            + " LONGTEXT NOT NULL,INDEX(at_ms),INDEX(category)) ENGINE=InnoDB DEFAULT"
-                            + " CHARSET=utf8mb4");
+                    "CREATE TABLE IF NOT EXISTS df_audit (id BIGINT PRIMARY KEY"
+                        + " AUTO_INCREMENT,at_ms BIGINT NOT NULL,category VARCHAR(24) NOT"
+                        + " NULL,subject VARCHAR(255) NOT NULL,payload LONGTEXT NOT"
+                        + " NULL,INDEX(at_ms),INDEX(category)) ENGINE=InnoDB DEFAULT"
+                        + " CHARSET=utf8mb4");
             exec(
                     c,
                     "CREATE TABLE IF NOT EXISTS df_ids (id INT PRIMARY KEY,next_id INT NOT NULL)"
                             + " ENGINE=InnoDB");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_requests (id VARCHAR(100) PRIMARY KEY,player CHAR(36) NOT"
-                            + " NULL,day CHAR(10) NOT NULL,token CHAR(36) NOT NULL) ENGINE=InnoDB");
+                    "CREATE TABLE IF NOT EXISTS df_requests (id VARCHAR(100) PRIMARY KEY,player"
+                        + " CHAR(36) NOT NULL,day CHAR(10) NOT NULL,token CHAR(36) NOT NULL)"
+                        + " ENGINE=InnoDB");
             exec(
                     c,
-                    "CREATE TABLE IF NOT EXISTS df_hub_preferences (player CHAR(36) PRIMARY KEY,"
-                            + "featured_date VARCHAR(10) NOT NULL,revision BIGINT NOT NULL) ENGINE=InnoDB");
+                    "CREATE TABLE IF NOT EXISTS df_hub_preferences (player CHAR(36) PRIMARY"
+                        + " KEY,featured_date VARCHAR(10) NOT NULL,revision BIGINT NOT NULL)"
+                        + " ENGINE=InnoDB");
             if (number(c, "SELECT COUNT(*) FROM df_settings") == 0) {
                 c.setAutoCommit(false);
                 exec(c, "INSERT INTO df_settings VALUES(1,?)", JSON.toJson(defaultSettings()));
@@ -353,6 +373,8 @@ public final class FortuneBackend implements AutoCloseable {
                 true,
                 "retentionDays",
                 30,
+                "seasonPaper",
+                "none",
                 "revision",
                 1);
     }
@@ -389,7 +411,11 @@ public final class FortuneBackend implements AutoCloseable {
     }
 
     private JsonObject settings(Connection c) throws SQLException {
-        return one(c, "SELECT payload FROM df_settings WHERE id=1");
+        JsonObject current = one(c, "SELECT payload FROM df_settings WHERE id=1");
+        if (current != null
+                && (!current.has("seasonPaper") || current.get("seasonPaper").isJsonNull()))
+            current.addProperty("seasonPaper", "none");
+        return current;
     }
 
     private List<JsonObject> fortunes(Connection c) throws SQLException {
@@ -465,7 +491,7 @@ public final class FortuneBackend implements AutoCloseable {
                         exec(
                                 c,
                                 "INSERT INTO df_players VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE"
-                                        + " name=VALUES(name),name_key=VALUES(name_key),last_seen=VALUES(last_seen)",
+                                    + " name=VALUES(name),name_key=VALUES(name_key),last_seen=VALUES(last_seen)",
                                 id,
                                 name,
                                 sortKey(name),
@@ -492,8 +518,9 @@ public final class FortuneBackend implements AutoCloseable {
                                 "records",
                                 rows(
                                         c,
-                                        "SELECT payload FROM df_records WHERE player=? AND pending=TRUE AND"
-                                                + " state<>'archived' ORDER BY day LIMIT 32",
+                                        "SELECT payload FROM df_records WHERE player=? AND"
+                                            + " pending=TRUE AND state<>'archived' ORDER BY day"
+                                            + " LIMIT 32",
                                         id));
                     if (op.equals("draw")) {
                         JsonObject cfg = settings(c);
@@ -528,6 +555,11 @@ public final class FortuneBackend implements AutoCloseable {
                                         UUID.randomUUID().toString(),
                                         "pending",
                                         true);
+                        String seasonPaper = s(cfg, "seasonPaper");
+                        if (!seasonPaper.isEmpty()
+                                && !seasonPaper.equals("none")
+                                && SEASON_PAPERS.contains(seasonPaper))
+                            r.addProperty("paperStyle", seasonPaper);
                         exec(
                                 c,
                                 "INSERT INTO df_records VALUES(?,?,?,?,?,?,?)",
@@ -609,7 +641,8 @@ public final class FortuneBackend implements AutoCloseable {
         if (number(c, "SELECT COUNT(*) FROM df_requests WHERE id=?", requestId) > 0) {
             if (number(
                             c,
-                            "SELECT COUNT(*) FROM df_requests WHERE id=? AND player=? AND day=? AND token=?",
+                            "SELECT COUNT(*) FROM df_requests WHERE id=? AND player=? AND day=? AND"
+                                + " token=?",
                             requestId,
                             id,
                             day,
@@ -647,7 +680,8 @@ public final class FortuneBackend implements AutoCloseable {
             try (PreparedStatement query =
                             prepare(
                                     c,
-                                    "SELECT featured_date,revision FROM df_hub_preferences WHERE player=? FOR UPDATE",
+                                    "SELECT featured_date,revision FROM df_hub_preferences WHERE"
+                                        + " player=? FOR UPDATE",
                                     id);
                     ResultSet result = query.executeQuery()) {
                 value =
@@ -684,7 +718,9 @@ public final class FortuneBackend implements AutoCloseable {
         }
         exec(
                 c,
-                "INSERT INTO df_hub_preferences(player,featured_date,revision) VALUES(?,?,?) ON DUPLICATE KEY UPDATE featured_date=VALUES(featured_date),revision=VALUES(revision)",
+                "INSERT INTO df_hub_preferences(player,featured_date,revision) VALUES(?,?,?) ON"
+                    + " DUPLICATE KEY UPDATE"
+                    + " featured_date=VALUES(featured_date),revision=VALUES(revision)",
                 id,
                 date,
                 Math.addExact(expected, 1));
@@ -697,15 +733,20 @@ public final class FortuneBackend implements AutoCloseable {
         JsonObject fortune = record.getAsJsonObject("snapshot"), safe = new JsonObject();
         for (String field : List.of("id", "title", "grade", "poem", "interpretation"))
             safe.add(field, fortune.get(field).deepCopy());
-        return obj(
-                "id",
-                s(record, "id"),
-                "date",
-                s(record, "date"),
-                "at",
-                l(record, "at"),
-                "fortune",
-                safe);
+        JsonObject out =
+                obj(
+                        "id",
+                        s(record, "id"),
+                        "date",
+                        s(record, "date"),
+                        "at",
+                        l(record, "at"),
+                        "fortune",
+                        safe);
+        String paperStyle = s(record, "paperStyle");
+        if (!paperStyle.isEmpty() && !paperStyle.equals("none"))
+            out.addProperty("paperStyle", paperStyle);
+        return out;
     }
 
     private JsonObject hubSnapshot(Connection c, String id, HubPreference preference)
@@ -724,7 +765,8 @@ public final class FortuneBackend implements AutoCloseable {
         List<JsonObject> recent =
                 rows(
                                 c,
-                                "SELECT payload FROM df_records WHERE player=? AND state='archived' ORDER BY day DESC LIMIT 8",
+                                "SELECT payload FROM df_records WHERE player=? AND state='archived'"
+                                    + " ORDER BY day DESC LIMIT 8",
                                 id)
                         .stream()
                         .map(FortuneBackend::hubRecord)
@@ -742,7 +784,8 @@ public final class FortuneBackend implements AutoCloseable {
                         "archiveCount",
                         number(
                                 c,
-                                "SELECT COUNT(*) FROM df_records WHERE player=? AND state='archived'",
+                                "SELECT COUNT(*) FROM df_records WHERE player=? AND"
+                                    + " state='archived'",
                                 id),
                         "recent",
                         recent,
@@ -756,7 +799,9 @@ public final class FortuneBackend implements AutoCloseable {
         return result;
     }
 
-    /** Trusted unified-service read adapter. The supplied connection joins the caller's transaction. */
+    /**
+     * Trusted unified-service read adapter. The supplied connection joins the caller's transaction.
+     */
     public JsonObject communityChoices(
             Connection c, UUID player, long from, long through, int page, int size)
             throws SQLException {
@@ -767,14 +812,17 @@ public final class FortuneBackend implements AutoCloseable {
         long count =
                 number(
                         c,
-                        "SELECT COUNT(*) FROM df_records WHERE player=? AND state='archived' AND at_ms>=? AND at_ms<=?",
+                        "SELECT COUNT(*) FROM df_records WHERE player=? AND state='archived' AND"
+                            + " at_ms>=? AND at_ms<=?",
                         id,
                         from,
                         through);
         List<JsonObject> result =
                 rows(
                                 c,
-                                "SELECT payload FROM df_records WHERE player=? AND state='archived' AND at_ms>=? AND at_ms<=? ORDER BY at_ms DESC,day DESC LIMIT ? OFFSET ?",
+                                "SELECT payload FROM df_records WHERE player=? AND state='archived'"
+                                    + " AND at_ms>=? AND at_ms<=? ORDER BY at_ms DESC,day DESC"
+                                    + " LIMIT ? OFFSET ?",
                                 id,
                                 from,
                                 through,
@@ -805,7 +853,8 @@ public final class FortuneBackend implements AutoCloseable {
         List<JsonObject> values =
                 rows(
                         c,
-                        "SELECT payload FROM df_records WHERE player=? AND day=? AND state='archived'"
+                        "SELECT payload FROM df_records WHERE player=? AND day=? AND"
+                            + " state='archived'"
                                 + (lock ? " FOR UPDATE" : ""),
                         Objects.requireNonNull(player).toString(),
                         date);
@@ -823,23 +872,28 @@ public final class FortuneBackend implements AutoCloseable {
     private static JsonObject communityRecord(JsonObject record) {
         if (!s(record, "state").equals("archived")) throw new IllegalArgumentException("仅归档签可公开展示");
         JsonObject snapshot = record.getAsJsonObject("snapshot");
-        return obj(
-                "id",
-                snapshot.get("id"),
-                "recordId",
-                s(record, "date") + ":" + l(record, "at"),
-                "date",
-                s(record, "date"),
-                "obtainedAt",
-                l(record, "at"),
-                "status",
-                "archived",
-                "title",
-                snapshot.get("title"),
-                "grade",
-                snapshot.get("grade"),
-                "poem",
-                snapshot.get("poem"));
+        JsonObject out =
+                obj(
+                        "id",
+                        snapshot.get("id"),
+                        "recordId",
+                        s(record, "date") + ":" + l(record, "at"),
+                        "date",
+                        s(record, "date"),
+                        "obtainedAt",
+                        l(record, "at"),
+                        "status",
+                        "archived",
+                        "title",
+                        snapshot.get("title"),
+                        "grade",
+                        snapshot.get("grade"),
+                        "poem",
+                        snapshot.get("poem"));
+        String paperStyle = s(record, "paperStyle");
+        if (!paperStyle.isEmpty() && !paperStyle.equals("none"))
+            out.addProperty("paperStyle", paperStyle);
+        return out;
     }
 
     private JsonObject playerHub(Connection c, String id, String action, JsonObject payload)
@@ -874,7 +928,8 @@ public final class FortuneBackend implements AutoCloseable {
                     "records",
                     rows(
                                     c,
-                                    "SELECT payload FROM df_records WHERE player=? AND state='archived' AND day>=? AND day<=? ORDER BY day",
+                                    "SELECT payload FROM df_records WHERE player=? AND"
+                                        + " state='archived' AND day>=? AND day<=? ORDER BY day",
                                     id,
                                     month.atDay(1).toString(),
                                     month.atEndOfMonth().toString())
@@ -905,7 +960,8 @@ public final class FortuneBackend implements AutoCloseable {
         List<JsonObject> records =
                 rows(
                         c,
-                        "SELECT payload FROM df_records WHERE player=? AND day>=? AND day<=? ORDER BY day",
+                        "SELECT payload FROM df_records WHERE player=? AND day>=? AND day<=? ORDER"
+                            + " BY day",
                         id,
                         ym.atDay(1).toString(),
                         ym.atEndOfMonth().toString());
@@ -970,7 +1026,8 @@ public final class FortuneBackend implements AutoCloseable {
                                                     platform == null
                                                             ? number(
                                                                     c,
-                                                                    "SELECT COUNT(*) FROM df_players")
+                                                                    "SELECT COUNT(*) FROM"
+                                                                        + " df_players")
                                                             : platformProfiles().size(),
                                                     "records",
                                                     number(c, "SELECT COUNT(*) FROM df_records")),
@@ -995,8 +1052,9 @@ public final class FortuneBackend implements AutoCloseable {
                                         JSON.toJsonTree(
                                                 rows(
                                                                 c,
-                                                                "SELECT payload FROM df_records WHERE fortune=? ORDER BY at_ms DESC"
-                                                                        + " LIMIT 40",
+                                                                "SELECT payload FROM df_records"
+                                                                    + " WHERE fortune=? ORDER BY"
+                                                                    + " at_ms DESC LIMIT 40",
                                                                 i(f, "id"))
                                                         .stream()
                                                         .map(FortuneBackend::publicRecord)
@@ -1147,9 +1205,10 @@ public final class FortuneBackend implements AutoCloseable {
                 };
         int size = size(q), page = pageNumber(q);
         String query =
-                "SELECT p.uuid,p.name,p.last_seen,COUNT(r.day) total,COALESCE(SUM(r.state='archived'),0)"
-                        + " archived,COALESCE(SUM(r.state='unread'),0) unread,MAX(r.at_ms) latestAt FROM"
-                        + " df_players p LEFT JOIN df_records r ON p.uuid=r.player"
+                "SELECT p.uuid,p.name,p.last_seen,COUNT(r.day)"
+                    + " total,COALESCE(SUM(r.state='archived'),0)"
+                    + " archived,COALESCE(SUM(r.state='unread'),0) unread,MAX(r.at_ms) latestAt"
+                    + " FROM df_players p LEFT JOIN df_records r ON p.uuid=r.player"
                         + where.replace("uuid", "p.uuid")
                         + " GROUP BY p.uuid,p.name,p.last_seen,p.name_key ORDER BY "
                         + order
@@ -1205,8 +1264,9 @@ public final class FortuneBackend implements AutoCloseable {
         try (PreparedStatement p =
                         prepare(
                                 c,
-                                "SELECT player,COUNT(*),COALESCE(SUM(state='archived'),0),"
-                                        + "COALESCE(SUM(state='unread'),0),MAX(at_ms) FROM df_records GROUP BY player");
+                                "SELECT"
+                                    + " player,COUNT(*),COALESCE(SUM(state='archived'),0),COALESCE(SUM(state='unread'),0),MAX(at_ms)"
+                                    + " FROM df_records GROUP BY player");
                 ResultSet r = p.executeQuery()) {
             while (r.next())
                 statistics.put(
@@ -1329,7 +1389,8 @@ public final class FortuneBackend implements AutoCloseable {
                 old, f, List.of("title", "grade", "poem", "interpretation", "weight", "enabled"));
         exec(
                 c,
-                "INSERT INTO df_fortunes VALUES(?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload)",
+                "INSERT INTO df_fortunes VALUES(?,?) ON DUPLICATE KEY UPDATE"
+                    + " payload=VALUES(payload)",
                 id,
                 JSON.toJson(f));
         audit(
@@ -1382,10 +1443,7 @@ public final class FortuneBackend implements AutoCloseable {
             throw new IllegalStateException("设置已有后续修改，请刷新");
         validateSettings(next);
         next.addProperty("revision", l(old, "revision") + 1);
-        stampChanges(
-                old,
-                next,
-                List.of("enabled", "timezone", "recovery", "archive", "hover", "retentionDays"));
+        stampChanges(old, next, SETTINGS_KEYS);
         exec(c, "UPDATE df_settings SET payload=? WHERE id=1", JSON.toJson(next));
         audit(
                 c,
@@ -1396,16 +1454,7 @@ public final class FortuneBackend implements AutoCloseable {
                 actor,
                 "settings",
                 "settings",
-                changes(
-                        old,
-                        next,
-                        List.of(
-                                "enabled",
-                                "timezone",
-                                "recovery",
-                                "archive",
-                                "hover",
-                                "retentionDays")),
+                changes(old, next, SETTINGS_KEYS),
                 false);
         return obj("settings", next);
     }
@@ -1596,6 +1645,12 @@ public final class FortuneBackend implements AutoCloseable {
         if (!s.has("retentionDays")) s.addProperty("retentionDays", 30);
         if (i(s, "retentionDays") < 1 || i(s, "retentionDays") > 3650)
             throw new IllegalArgumentException("备份保留天数应为1–3650");
+        if (!s.has("seasonPaper") || s.get("seasonPaper").isJsonNull())
+            s.addProperty("seasonPaper", "none");
+        if (!s.get("seasonPaper").isJsonPrimitive()
+                || !s.getAsJsonPrimitive("seasonPaper").isString()
+                || !SEASON_PAPERS.contains(s.get("seasonPaper").getAsString()))
+            throw new IllegalArgumentException("季节签纸设置无效");
     }
 
     private static void validatePool(List<JsonObject> list) {
@@ -1755,7 +1810,8 @@ public final class FortuneBackend implements AutoCloseable {
         try (Statement statement = c.createStatement();
                 ResultSet rows =
                         statement.executeQuery(
-                                "SELECT player,featured_date,revision FROM df_hub_preferences ORDER BY player")) {
+                                "SELECT player,featured_date,revision FROM df_hub_preferences ORDER"
+                                    + " BY player")) {
             while (rows.next())
                 preferences.add(
                         obj(
@@ -1899,6 +1955,14 @@ public final class FortuneBackend implements AutoCloseable {
             validateFortune(r.getAsJsonObject("snapshot"));
             if (i(r.getAsJsonObject("snapshot"), "id") != i(r, "fortuneId"))
                 throw new IllegalArgumentException("签历快照签号不符");
+            if (r.has("paperStyle") && !r.get("paperStyle").isJsonNull()) {
+                JsonElement paper = r.get("paperStyle");
+                if (!paper.isJsonPrimitive()
+                        || !paper.getAsJsonPrimitive().isString()
+                        || (!paper.getAsString().isEmpty()
+                                && !SEASON_PAPERS.contains(paper.getAsString())))
+                    throw new IllegalArgumentException("签历签纸样式无效");
+            }
             records.put(key, r);
         }
         for (JsonElement e : file.getAsJsonArray("audit")) {
@@ -1922,7 +1986,8 @@ public final class FortuneBackend implements AutoCloseable {
                                         "recovery",
                                         "archive",
                                         "hover",
-                                        "retentionDays")
+                                        "retentionDays",
+                                        "seasonPaper")
                                 .contains(s(field, "field"))
                         || !field.has("after")
                         || (!field.has("before")
@@ -2023,7 +2088,8 @@ public final class FortuneBackend implements AutoCloseable {
                             JsonObject preference = entry.getAsJsonObject();
                             exec(
                                     c,
-                                    "INSERT INTO df_hub_preferences(player,featured_date,revision) VALUES(?,?,?)",
+                                    "INSERT INTO df_hub_preferences(player,featured_date,revision)"
+                                        + " VALUES(?,?,?)",
                                     s(preference, "player"),
                                     s(preference, "date"),
                                     l(preference, "revision"));
@@ -2039,7 +2105,8 @@ public final class FortuneBackend implements AutoCloseable {
                                                         : type.equals("undo") ? "undo" : "fortune";
                         exec(
                                 c,
-                                "INSERT INTO df_audit(id,at_ms,category,subject,payload) VALUES(?,?,?,?,?)",
+                                "INSERT INTO df_audit(id,at_ms,category,subject,payload)"
+                                    + " VALUES(?,?,?,?,?)",
                                 Long.parseLong(s(a, "id")),
                                 l(a, "at"),
                                 category,
